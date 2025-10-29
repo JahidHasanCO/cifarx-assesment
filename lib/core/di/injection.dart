@@ -21,9 +21,18 @@ Future<void> init() async {
 
   sl
     ..registerLazySingleton<ApiClient>(ApiClient.new)
+    //! Core
+    ..registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()))
+    //! External
+    ..registerLazySingleton(Connectivity.new)
+
     // Bloc
     ..registerFactory(
-      () => ProductsBloc(getProducts: sl(), refreshProducts: sl()),
+      () => ProductsBloc(
+        getProducts: sl(),
+        refreshProducts: sl(),
+        networkInfo: sl(),
+      ),
     )
     // Use cases
     ..registerLazySingleton(() => GetProducts(sl()))
@@ -42,9 +51,5 @@ Future<void> init() async {
     )
     ..registerLazySingleton<ProductLocalDataSource>(
       () => ProductLocalDataSourceImpl(productBox),
-    )
-    //! Core
-    ..registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()))
-    //! External
-    ..registerLazySingleton(Connectivity.new);
+    );
 }

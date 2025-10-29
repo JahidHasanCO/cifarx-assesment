@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cifarx_assesment/core/constants/api_constants.dart';
 import 'package:cifarx_assesment/core/errors/failures.dart';
+import 'package:cifarx_assesment/core/network/network_info.dart';
 import 'package:cifarx_assesment/features/products/domain/usecases/get_products.dart';
 import 'package:cifarx_assesment/features/products/domain/usecases/refresh_products.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_event.dart';
@@ -13,28 +14,23 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
   ProductsBloc({
     required this.getProducts,
     required this.refreshProducts,
+    required this.networkInfo,
   }) : super(const ProductsInitial()) {
     on<LoadProductsEvent>(_onLoadProducts);
     on<LoadMoreProductsEvent>(_onLoadMoreProducts);
     on<RefreshProductsEvent>(_onRefreshProducts);
     on<ConnectivityChanged>(_onConnectivityChanged);
-
-     unawaited(_initialNetworkStateCheck());
     _subscribeToConnectivity();
   }
   final GetProducts getProducts;
   final RefreshProducts refreshProducts;
+  final NetworkInfo networkInfo;
   late final StreamSubscription<List<ConnectivityResult>>
   _connectivitySubscription;
 
   int _currentSkip = 0;
   int _totalProducts = 0;
 
-  Future<void> _initialNetworkStateCheck() async {
-    await Connectivity().checkConnectivity().then((result){
-      add(ConnectivityChanged(result));
-    });
-  }
 
   void _subscribeToConnectivity() {
     _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
@@ -69,7 +65,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
         limit: ApiConstants.pageLimit,
       ),
     );
-    result.fold(
+    await result.fold(
       (failure) {
         if (failure is UnauthorizedFailure) {
           emit(
@@ -79,18 +75,19 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
           emit(ProductsError(message: _mapFailureToMessage(failure)));
         }
       },
-      (productList) {
+      (productList) async {
         if (productList.products.isEmpty) {
           emit(const ProductsEmpty());
         } else {
+
           _currentSkip = productList.skip + productList.products.length;
           _totalProducts = productList.total;
-
+          final isConnected = await networkInfo.isConnected;
           emit(
             ProductsLoaded(
               products: productList.products,
               hasReachedMax: _currentSkip >= _totalProducts,
-              // isOffline: ,
+              isOffline: !isConnected,
             ),
           );
         }
