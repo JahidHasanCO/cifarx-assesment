@@ -1,5 +1,6 @@
 import 'package:cifarx_assesment/core/constants/api_constants.dart';
 import 'package:cifarx_assesment/core/errors/exception.dart';
+import 'package:cifarx_assesment/core/services/network/api_client.dart';
 import 'package:cifarx_assesment/features/products/data/models/product_model.dart';
 import 'package:dio/dio.dart';
 
@@ -8,8 +9,8 @@ abstract class ProductRemoteDataSource {
 }
 
 class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
-  ProductRemoteDataSourceImpl(this.dio);
-  final Dio dio;
+  ProductRemoteDataSourceImpl(this.client);
+  final ApiClient client;
 
   @override
   Future<ProductListModel> getProducts({
@@ -17,8 +18,8 @@ class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
     required int limit,
   }) async {
     try {
-      final response = await dio.get(
-        '${ApiConstants.baseUrl}${ApiConstants.productsEndpoint}',
+      final response = await client.dio.get(
+        ApiConstants.productsEndpoint,
         queryParameters: {'skip': skip, 'limit': limit},
       );
 

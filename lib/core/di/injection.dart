@@ -1,4 +1,5 @@
 import 'package:cifarx_assesment/core/network/network_info.dart';
+import 'package:cifarx_assesment/core/services/network/api_client.dart';
 import 'package:cifarx_assesment/features/products/data/datasources/product_local_datasource.dart';
 import 'package:cifarx_assesment/features/products/data/datasources/product_remote_datasource.dart';
 import 'package:cifarx_assesment/features/products/data/models/product_model.dart';
@@ -8,7 +9,6 @@ import 'package:cifarx_assesment/features/products/domain/usecases/get_products.
 import 'package:cifarx_assesment/features/products/domain/usecases/refresh_products.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_bloc.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:dio/dio.dart';
 import 'package:get_it/get_it.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 
@@ -19,8 +19,9 @@ Future<void> init() async {
   Hive.registerAdapter(ProductModelAdapter());
   final productBox = await Hive.openBox<ProductModel>('products');
 
-  // Bloc
   sl
+    ..registerLazySingleton<ApiClient>(ApiClient.new)
+    // Bloc
     ..registerFactory(
       () => ProductsBloc(getProducts: sl(), refreshProducts: sl()),
     )
@@ -45,6 +46,5 @@ Future<void> init() async {
     //! Core
     ..registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()))
     //! External
-    ..registerLazySingleton(Dio.new)
     ..registerLazySingleton(Connectivity.new);
 }
