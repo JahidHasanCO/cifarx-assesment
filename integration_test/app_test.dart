@@ -3,7 +3,6 @@ import 'package:cifarx_assesment/core/di/injection.dart' as di;
 import 'package:cifarx_assesment/core/errors/exception.dart';
 import 'package:cifarx_assesment/features/auth/presentation/pages/login_page.dart';
 import 'package:cifarx_assesment/features/products/data/datasources/product_remote_datasource.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
@@ -17,10 +16,12 @@ class MockProductRemoteDataSource extends Mock
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  setUp(() async {
-    IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(() async {
+    await Hive.close();
+    Hive.init('/fake/path');
 
-    // Mock platform channels
+    await di.init();
+    // Mock platform channels for path_provider
     const MethodChannel('plugins.flutter.io/path_provider')
         .setMockMethodCallHandler((MethodCall methodCall) async {
       if (methodCall.method == 'getApplicationDocumentsDirectory') {
@@ -28,17 +29,17 @@ void main() {
       }
       return null;
     });
+  });
 
+  tearDown(() async {
     await Hive.close();
-    Hive.resetAdapters();
-
-    // Initialize dependencies
-    await di.init();
+    await Hive.deleteFromDisk();
+     Hive.resetAdapters();
+    await di.sl.reset();
   });
 
 
-
-  group('End-to-End Test', () {
+  group('Integration Test', () {
     testWidgets('Test 403 unauthorized redirect to login page', (
       WidgetTester tester,
     ) async {

@@ -54,7 +54,7 @@ class _ProductsPageState extends State<ProductsPage> {
         listener: (context, state) async {
           if (state is ProductsError && state.isUnauthorized) {
             await Navigator.of(context).push(
-              MaterialPageRoute(
+              MaterialPageRoute<void>(
                 builder: (context) => const LoginPage(),
               ),
             );
@@ -98,21 +98,18 @@ class _ProductsPageState extends State<ProductsPage> {
               ),
             );
           }
-
           if (state is ProductsLoaded) {
             return Column(
               children: [
                 // Offline indicator
                 if (state.isOffline) const OfflineIndicator(),
-
                 // Products list
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
                       context.read<ProductsBloc>().add(
-                        const RefreshProductsEvent(),
+                        const RefreshProductsEvent()
                       );
-                      await Future.delayed(const Duration(seconds: 1));
                     },
                     child: ListView.builder(
                       controller: _scrollController,
@@ -128,7 +125,6 @@ class _ProductsPageState extends State<ProductsPage> {
                             ),
                           );
                         }
-
                         return ProductCard(product: state.products[index]);
                       },
                     ),
@@ -137,8 +133,7 @@ class _ProductsPageState extends State<ProductsPage> {
               ],
             );
           }
-
-          return Container();
+          return const SizedBox.shrink();
         },
       ),
     );

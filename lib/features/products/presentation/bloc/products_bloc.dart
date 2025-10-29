@@ -190,7 +190,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       case UnauthorizedFailure _:
         return 'Unauthorized: ${failure.message}';
       default:
-        return 'Unexpected Error';
+        return 'Something went wrong. Check your internet connection';
     }
   }
 

@@ -60,7 +60,6 @@ class LoginPage extends StatelessWidget {
               const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: () {
-                  // Mock login - just go back
                   Navigator.of(context).pop();
                 },
                 style: ElevatedButton.styleFrom(
