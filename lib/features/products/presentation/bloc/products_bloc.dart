@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:cifarx_assesment/core/constants/api_constants.dart';
 import 'package:cifarx_assesment/core/errors/failures.dart';
 import 'package:cifarx_assesment/features/products/domain/usecases/get_products.dart';
 import 'package:cifarx_assesment/features/products/domain/usecases/refresh_products.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_event.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_state.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
@@ -14,12 +17,39 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     on<LoadProductsEvent>(_onLoadProducts);
     on<LoadMoreProductsEvent>(_onLoadMoreProducts);
     on<RefreshProductsEvent>(_onRefreshProducts);
+    on<ConnectivityChanged>(_onConnectivityChanged);
+
+    _subscribeToConnectivity();
   }
   final GetProducts getProducts;
   final RefreshProducts refreshProducts;
+  late final StreamSubscription<List<ConnectivityResult>>
+  _connectivitySubscription;
 
   int _currentSkip = 0;
   int _totalProducts = 0;
+
+  void _subscribeToConnectivity() {
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((
+      result,
+    ) {
+      add(ConnectivityChanged(result));
+    });
+  }
+
+  Future<void> _onConnectivityChanged(
+    ConnectivityChanged event,
+    Emitter<ProductsState> emit,
+  ) async {
+    final isOnline =
+        event.result.contains(ConnectivityResult.wifi) ||
+        event.result.contains(ConnectivityResult.mobile) ||
+        event.result.contains(ConnectivityResult.ethernet);
+
+    if (state is ProductsLoaded) {
+      emit((state as ProductsLoaded).copyWith(isOffline: !isOnline));
+    }
+  }
 
   Future<void> _onLoadProducts(
     LoadProductsEvent event,
@@ -36,10 +66,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       (failure) {
         if (failure is UnauthorizedFailure) {
           emit(
-            ProductsError(
-              message: failure.message,
-              isUnauthorized: true
-            ),
+            ProductsError(message: failure.message, isUnauthorized: true),
           );
         } else {
           emit(ProductsError(message: _mapFailureToMessage(failure)));
@@ -158,5 +185,11 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
       default:
         return 'Unexpected Error';
     }
+  }
+
+  @override
+  Future<void> close() async {
+    await _connectivitySubscription.cancel();
+    return super.close();
   }
 }

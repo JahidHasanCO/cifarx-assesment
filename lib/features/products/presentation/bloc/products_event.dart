@@ -1,3 +1,4 @@
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class ProductsEvent extends Equatable {
@@ -17,4 +18,9 @@ class LoadMoreProductsEvent extends ProductsEvent {
 
 class RefreshProductsEvent extends ProductsEvent {
   const RefreshProductsEvent();
+}
+
+class ConnectivityChanged extends ProductsEvent {
+  const ConnectivityChanged(this.result);
+  final List<ConnectivityResult> result;
 }
