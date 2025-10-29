@@ -1,3 +1,4 @@
+import 'package:cifarx_assesment/core/constants/app_colors.dart';
 import 'package:cifarx_assesment/features/auth/presentation/pages/login_page.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_bloc.dart';
 import 'package:cifarx_assesment/features/products/presentation/bloc/products_event.dart';
@@ -7,7 +8,6 @@ import 'package:cifarx_assesment/features/products/presentation/widgets/offline_
 import 'package:cifarx_assesment/features/products/presentation/widgets/product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 
 class ProductsPage extends StatefulWidget {
   const ProductsPage({super.key});
@@ -48,14 +48,11 @@ class _ProductsPageState extends State<ProductsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Products'),
-        elevation: 2,
-      ),
+      backgroundColor: AppColors.backgroundColor,
+      appBar: AppBar(title: const Text('Products')),
       body: BlocConsumer<ProductsBloc, ProductsState>(
         listener: (context, state) async {
           if (state is ProductsError && state.isUnauthorized) {
-            // Navigate to login page for 403 error
             await Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => const LoginPage(),
@@ -112,7 +109,9 @@ class _ProductsPageState extends State<ProductsPage> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: () async {
-                      context.read<ProductsBloc>().add(const RefreshProductsEvent());
+                      context.read<ProductsBloc>().add(
+                        const RefreshProductsEvent(),
+                      );
                       await Future.delayed(const Duration(seconds: 1));
                     },
                     child: ListView.builder(
@@ -123,7 +122,7 @@ class _ProductsPageState extends State<ProductsPage> {
                       itemBuilder: (context, index) {
                         if (index >= state.products.length) {
                           return const Padding(
-                            padding: EdgeInsets.all(16.0),
+                            padding: EdgeInsets.all(16),
                             child: Center(
                               child: CircularProgressIndicator(),
                             ),
