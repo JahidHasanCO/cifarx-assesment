@@ -19,6 +19,7 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
     on<RefreshProductsEvent>(_onRefreshProducts);
     on<ConnectivityChanged>(_onConnectivityChanged);
 
+     unawaited(_initialNetworkStateCheck());
     _subscribeToConnectivity();
   }
   final GetProducts getProducts;
@@ -28,6 +29,12 @@ class ProductsBloc extends Bloc<ProductsEvent, ProductsState> {
 
   int _currentSkip = 0;
   int _totalProducts = 0;
+
+  Future<void> _initialNetworkStateCheck() async {
+    await Connectivity().checkConnectivity().then((result){
+      add(ConnectivityChanged(result));
+    });
+  }
 
   void _subscribeToConnectivity() {
     _connectivitySubscription = Connectivity().onConnectivityChanged.listen((

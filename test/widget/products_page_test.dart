@@ -72,7 +72,7 @@ void main() {
 
     // act
     await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     // assert
     expect(find.text('Test Product'), findsOneWidget);
@@ -116,7 +116,7 @@ void main() {
 
     // act
     await tester.pumpWidget(createWidgetUnderTest());
-    await tester.pumpAndSettle();
+    await tester.pump();
 
     // assert
     expect(find.text('You are offline - Showing cached data'), findsOneWidget);
